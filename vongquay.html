@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay Tết CAQ</title>
+    <style>
+        body { background: #b30000; color: #ffd700; font-family: Arial, sans-serif; text-align: center; margin: 0; padding: 20px; }
+        .logo { width: 120px; margin-bottom: 10px; }
+        .form-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin: 10px auto; width: 90%; max-width: 350px; border: 1px solid #ffd700; }
+        input { width: 80%; padding: 10px; margin: 5px 0; border-radius: 5px; border: none; font-size: 16px; }
+        button { background: #ffd700; color: #b30000; padding: 12px 30px; border: none; font-weight: bold; border-radius: 25px; cursor: pointer; font-size: 1.1rem; margin-top: 10px; box-shadow: 0 4px #8a6d00; }
+        button:active { box-shadow: 0 2px #8a6d00; transform: translateY(2px); }
+        button:disabled { background: #888; color: #eee; cursor: not-allowed; box-shadow: none; }
+        
+        .wheel-wrap { position: relative; width: 320px; height: 320px; margin: 30px auto; }
+        /* Hiệu ứng quay mượt mà bằng CSS */
+        #canvas { background: #fff; border-radius: 50%; border: 8px solid #ffd700; box-shadow: 0 0 20px rgba(0,0,0,0.5); transition: transform 5s cubic-bezier(0.15, 0, 0.15, 1); }
+        .pointer-v2 { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #ffd700; z-index: 100; filter: drop-shadow(0 2px 2px #000); }
+    </style>
+</head>
+<body>
+    <img src="https://i.postimg.cc/DzyTW14T/logofinal.png" class="logo">
+    <h3>LỘC XUÂN NHƯ Ý</h3>
+    <div class="form-box">
+        <input type="text" id="name" placeholder="Họ và tên">
+        <input type="tel" id="phone" placeholder="Số điện thoại">
+        <br><button id="spin_btn" onclick="startSpin()">QUAY NGAY</button>
+    </div>
+    <div class="wheel-wrap">
+        <div class="pointer-v2"></div>
+        <canvas id="canvas" width="300" height="300"></canvas>
+    </div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const prizes = ["Voucher 6%", "Voucher 8%", "Voucher 10%", "Voucher 15%", "ANTI TPD"];
+    const colors = ["#d32f2f", "#ffd700", "#d32f2f", "#ffd700", "#ffffff"];
+
+    function drawWheel() {
+        const slice = (2 * Math.PI) / prizes.length;
+        for (let i = 0; i < prizes.length; i++) {
+            ctx.beginPath();
+            ctx.fillStyle = colors[i];
+            ctx.moveTo(150, 150);
+            ctx.arc(150, 150, 150, i * slice, (i + 1) * slice);
+            ctx.fill();
+            ctx.save();
+            ctx.translate(150, 150);
+            ctx.rotate(i * slice + slice / 2);
+            ctx.fillStyle = (colors[i] === "#ffd700" || colors[i] === "#ffffff") ? "#b30000" : "#fff";
+            ctx.font = "bold 14px Arial";
+            ctx.textAlign = "right";
+            ctx.fillText(prizes[i], 130, 5);
+            ctx.restore();
+        }
+    }
+    drawWheel();
+
+    function startSpin() {
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const btn = document.getElementById('spin_btn');
+
+        if (!name || phone.length < 10) {
+            alert("Vui lòng nhập đúng Họ tên và SĐT (10 số)!");
+            return;
+        }
+
+        btn.disabled = true; 
+        const extraSpins = 5 + Math.random() * 5;
+        const totalRotation = extraSpins * 360 + Math.random() * 360;
+        canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+        setTimeout(() => {
+            const actualDeg = totalRotation % 360;
+            const index = Math.floor((360 - actualDeg + 270) % 360 / (360 / prizes.length));
+            const prize = prizes[index];
+
+            // THAY LINK GOOGLE SHEET CỦA BẠN VÀO ĐÂY
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbxB_Iv3us_A-vHzLlM2-Mpsv4oQ6FmGAn6sW0BkGaIdq0WK2MosYsbmLlVb6MdvFuWc/exec';
+            
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify({ ten: name, sdt: phone, qua: prize })
+            }).then(() => {
+                alert("Chúc mừng " + name + "! Bạn đã trúng: " + prize);
+                location.reload(); 
+            });
+        }, 5000);
+    }
+</script>
+</body>
+</html>
